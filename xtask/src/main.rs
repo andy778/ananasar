@@ -41,7 +41,7 @@ enum Outcome {
 
 /// The checks in `.github/workflows/build.yml` (`test`, which includes the layer
 /// check, `msrv` and `deny`) plus `cargo fmt --check`. Not covered: fuzzing, the Windows and macOS builds,
-/// CodeQL and the version stamping check.
+/// clippy on Windows, CodeQL and the version stamping check.
 const STEPS: &[Step] = &[
     Step {
         name: "format",
@@ -155,7 +155,7 @@ fn ci() -> ExitCode {
             Outcome::Skipped(why) => println!("  skipped  {name}: {why}"),
         }
     }
-    println!("  not run  fuzzing (cargo +nightly fuzz run frame), Windows and macOS builds, CodeQL");
+    println!("  not run  fuzzing (cargo +nightly fuzz run frame), Windows and macOS builds, Windows clippy, CodeQL");
 
     if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }
