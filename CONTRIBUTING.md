@@ -70,7 +70,7 @@ cargo install --locked cargo-deny
 - **Keep the change focused.** One topic per pull request; unrelated clean-ups go in their own.
 - **Update the docs** in `docs/` when you change behaviour a user can see.
 
-CI runs the same checks plus the fuzzers, CodeQL and the Windows and macOS builds.
+CI runs the same checks plus the fuzzers, CodeQL, the Windows and macOS builds and clippy on Windows.
 
 To see which lines the tests reach, install [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and run `cargo llvm-cov --html`; the report is in `target/llvm-cov/html/index.html`. CI posts a per-crate table in the summary of the `coverage` workflow.
 
