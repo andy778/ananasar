@@ -2,7 +2,7 @@
 //! one fresh connection; the runner records whatever comes back.
 //!
 //! The catalog is data: one file per area, each returning a list of
-//! [`Scenario`] values built with [`Builder`]. A scenario belongs to a
+//! [`Scenario`] values built with `Builder`. A scenario belongs to a
 //! [`PROFILES`] entry, which names the server options it was designed for
 //! (the default options, one function code switched off, a forced exception,
 //! a deliberate-fault option). Run one profile's scenarios only against a
