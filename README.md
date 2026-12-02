@@ -8,6 +8,7 @@
 A port of Ananas, the free Modbus/TCP test tool from http://www.tuomio.fi/ananas/, built with [REA](https://rea.tools/) as a hands-on look at what AI-assisted development can do today.
 
 [![Build](https://github.com/andy778/ananasar/actions/workflows/build.yml/badge.svg)](https://github.com/andy778/ananasar/actions/workflows/build.yml)
+[![Nightly macOS](https://github.com/andy778/ananasar/actions/workflows/nightly-macos.yml/badge.svg?branch=main)](https://github.com/andy778/ananasar/actions/workflows/nightly-macos.yml)
 [![Release](https://img.shields.io/github/v/release/andy778/ananasar?logo=github&cacheSeconds=300)](https://github.com/andy778/ananasar/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/andy778/ananasar/total?logo=github&cacheSeconds=300)](https://github.com/andy778/ananasar/releases)
 [![License](https://img.shields.io/github/license/andy778/ananasar?cacheSeconds=300)](LICENSE)
