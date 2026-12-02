@@ -3,6 +3,8 @@
 # mutant is code the tests do not really check. See CONTRIBUTING.md and
 # .github/workflows/mutants.yml.
 exclude_globs = [
+    # Build tooling, not shipped code, and without tests of its own.
+    "xtask/**",
     # Windows-only (DDE), so it does not build, let alone test, on the Linux runner.
     "crates/ananasar-dde/**",
 ]
