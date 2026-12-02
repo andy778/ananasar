@@ -386,3 +386,17 @@ fn address_fault(cfg: &ServerConfig, func: Function, pdu: &[u8]) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Every caller in `dispatch` checks the span first, so this guard can only
+    // be reached directly.
+    #[test]
+    fn write_words_writes_nothing_when_the_span_runs_past_the_bank() {
+        let mut regs = RegisterFile::new();
+        assert!(!write_words(&mut regs, 0xFFFF, &[0x12, 0x34, 0x56, 0x78]));
+        assert_eq!(regs.get(Bank::Holding, 0xFFFF), 0);
+    }
+}
