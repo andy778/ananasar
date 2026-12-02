@@ -49,6 +49,11 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # Fails on broken doc links and other rustdoc warnings.
+      - name: Check that rustdoc builds cleanly
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps --locked
       # Keeps the crate dependency graph the same as the one in ARCHITECTURE.md.
       - name: Check the crate layers
         run: cargo xtask layers
