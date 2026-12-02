@@ -1,6 +1,6 @@
 name: Nightly macOS
 
-# The test gate on macOS, each night and on demand. Pull requests and main run Linux and
+# The CI gate on macOS, each night and on demand. Pull requests and main run Linux and
 # Windows only (build.yml), and the macOS job there builds on release tags without running
 # the tests, so this leg finds a macOS-only failure within a day instead of at release time.
 on:
@@ -30,11 +30,16 @@ jobs:
       # The GUI needs Rust 1.95; `stable` is at least that.
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
         with:
-          components: clippy
+          components: rustfmt, clippy
+      # `cargo xtask ci` skips a step whose tool is missing, so install what it probes for.
+      - name: Install Rust 1.92 for the minimum-version step
+        run: rustup toolchain install 1.92 --profile minimal
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: false
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
+        with:
+          tool: cargo-deny
       # ananasar-dde is Windows-only FFI behind cfg(windows); on macOS only its pure
       # item parsing compiles and is tested.
-      - run: cargo test --workspace --locked
-      - run: cargo clippy --workspace --locked -- -D warnings
+      - run: cargo xtask ci
