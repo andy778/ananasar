@@ -74,6 +74,15 @@ CI runs the same checks plus the fuzzers, CodeQL, the Windows and macOS builds a
 
 To see which lines the tests reach, install [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and run `cargo llvm-cov --html`; the report is in `target/llvm-cov/html/index.html`. CI posts a per-crate table in the summary of the `coverage` workflow.
 
+Coverage shows which lines run; mutation testing checks that the tests would notice a bug there. It is not part of `cargo xtask ci` (it is slow):
+
+```bash
+cargo install --locked cargo-mutants
+cargo xtask mutants            # the Rust lines changed since origin/main
+```
+
+cargo-mutants makes small deliberate bugs in the changed code (flips a `<`, returns a default) and runs the tests against each. A **missed** mutant means no test noticed: add or tighten a test. A mutant no test can tell apart from the real code (an *equivalent* one) goes in `exclude_re` in `.cargo/mutants.toml` with its reason. CI (`mutants.yml`) does the same on every pull request, failing on missed mutants in the PR's changes, and over the whole workspace weekly, as a report; the weekly run on `main` also publishes the mutation score (caught / (caught + missed + timed out)) for the README badge as `mutants.json` on the `badges` branch.
+
 ## Commit messages and releases
 
 Pull requests are **squash-merged**: each one lands on `main` as a single commit, signed by GitHub, whose subject is the pull request title. The title must be a [Conventional Commit](https://www.conventionalcommits.org) (the `pr title` check enforces it), and its type decides the next release, so choose it deliberately:

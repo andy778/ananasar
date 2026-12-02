@@ -1,0 +1,14 @@
+# cargo-mutants: mutation testing. It makes small deliberate bugs (a `+` turned into `-`, a
+# function that returns a default) and checks that some test fails for each one; a "missed"
+# mutant is code the tests do not really check. See CONTRIBUTING.md and
+# .github/workflows/mutants.yml.
+exclude_globs = [
+    # Build tooling, not shipped code, and without tests of its own.
+    "xtask/**",
+    # Windows-only (DDE), so it does not build, let alone test, on the Linux runner.
+    "crates/ananasar-dde/**",
+]
+
+# Mutants left out, each with its reason. Equivalent ones are not misses: no test can tell them
+# apart from the real code. None yet.
+exclude_re = []

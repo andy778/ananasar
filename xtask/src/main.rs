@@ -114,6 +114,7 @@ fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     match (args.next().as_deref(), args.next()) {
         (Some("ci"), None) => ci(),
+        (Some("mutants"), base) => mutants(base.as_deref().unwrap_or("origin/main")),
         (Some("layers"), None) => {
             if layers::run(workspace_root()) {
                 ExitCode::SUCCESS
@@ -122,11 +123,13 @@ fn main() -> ExitCode {
             }
         }
         _ => {
-            eprintln!("usage: cargo xtask ci | layers");
+            eprintln!("usage: cargo xtask ci | layers | mutants [BASE]");
             eprintln!();
             eprintln!("  ci      run the checks CI runs: fmt, clippy, rustdoc, tests, the layer");
             eprintln!("          check, the Rust 1.92 builds, cargo-deny and the release script tests");
             eprintln!("  layers  check the crate dependency graph against ARCHITECTURE.md");
+            eprintln!("  mutants mutation-test the Rust lines changed since BASE (default origin/main);");
+            eprintln!("          not part of ci, it is slow (needs cargo-mutants)");
             ExitCode::from(2)
         }
     }
@@ -136,6 +139,58 @@ fn main() -> ExitCode {
 /// (`-s scripts` in particular) expect the workspace root.
 fn workspace_root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or_else(|| Path::new("."))
+}
+
+/// Mutation testing of what this branch changed: the Rust diff from the merge
+/// base with `base` to the working tree (so uncommitted edits count; a new file
+/// only once it is tracked). Every mutant must be caught by a test; a missed
+/// one is listed in `mutants.out/missed.txt`.
+fn mutants(base: &str) -> ExitCode {
+    let root = workspace_root();
+    if !probe_succeeds(&["cargo", "mutants", "--version"], root) {
+        eprintln!("cargo-mutants is not installed (cargo install --locked cargo-mutants)");
+        return ExitCode::FAILURE;
+    }
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let Some(merge_base) = git(&["merge-base", base, "HEAD"]) else {
+        eprintln!("mutants: no merge base with {base} (git fetch origin?)");
+        return ExitCode::FAILURE;
+    };
+    let Some(diff) = git(&["diff", merge_base.trim(), "--", "*.rs"]) else {
+        eprintln!("mutants: git diff failed");
+        return ExitCode::FAILURE;
+    };
+    if diff.trim().is_empty() {
+        println!("mutants: no Rust changes since {base}, nothing to test");
+        return ExitCode::SUCCESS;
+    }
+    let file = root.join("target").join("mutants.diff");
+    if let Err(err) = std::fs::create_dir_all(root.join("target")).and_then(|()| std::fs::write(&file, diff)) {
+        eprintln!("mutants: {}: {err}", file.display());
+        return ExitCode::FAILURE;
+    }
+    // cargo-mutants builds a copy of the tree; with a shared CARGO_TARGET_DIR
+    // its mutated builds would land in the normal target directory.
+    let status = Command::new("cargo")
+        .args(["mutants", "--in-diff"])
+        .arg(&file)
+        .env_remove("CARGO_TARGET_DIR")
+        .current_dir(root)
+        .status();
+    if status.is_ok_and(|status| status.success()) {
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("mutants: cargo mutants failed or found mutants the tests miss (see mutants.out/missed.txt)");
+        ExitCode::FAILURE
+    }
 }
 
 fn ci() -> ExitCode {
