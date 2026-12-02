@@ -46,7 +46,7 @@ jobs:
           key: mutants
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
-          tool: cargo-mutants@27.1.0
+          tool: cargo-nextest@0.9.150,cargo-mutants@27.1.0
       - name: Diff against the base branch
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -96,7 +96,7 @@ jobs:
           key: mutants
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
-          tool: cargo-mutants@27.1.0
+          tool: cargo-nextest@0.9.150,cargo-mutants@27.1.0
       # Exit codes: 0 all caught, 2 some missed, 3 some timed out (both reported, not failures
       # here); anything else (the unmutated tests failing, bad arguments) fails the job.
       - name: Mutants
