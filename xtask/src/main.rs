@@ -41,7 +41,7 @@ enum Outcome {
 
 /// The checks in `.github/workflows/build.yml` (`test`, which includes the layer
 /// check and rustdoc, `msrv` and `deny`) plus `cargo fmt --check`. Not covered: fuzzing, the Windows and macOS builds,
-/// clippy on Windows, CodeQL and the version stamping check.
+/// clippy on Windows, CodeQL and the version stamping check. `typos` and `cargo-machete` run only here.
 const STEPS: &[Step] = &[
     Step {
         name: "format",
@@ -50,6 +50,24 @@ const STEPS: &[Step] = &[
             missing: "rustfmt is not installed (rustup component add rustfmt)",
         }),
         action: Action::Commands(&[&["cargo", "fmt", "--all", "--check"]]),
+    },
+    Step {
+        name: "typos",
+        needs: Some(Probe {
+            command: &["typos", "--version"],
+            missing: "typos is not installed (cargo install --locked typos-cli)",
+        }),
+        action: Action::Commands(&[&["typos"]]),
+    },
+    Step {
+        // The binary, not `cargo machete`: started from inside `cargo run`, the
+        // subcommand takes its own name for a path to scan.
+        name: "cargo-machete",
+        needs: Some(Probe {
+            command: &["cargo-machete", "--version"],
+            missing: "cargo-machete is not installed (cargo install --locked cargo-machete)",
+        }),
+        action: Action::Commands(&[&["cargo-machete"]]),
     },
     Step {
         name: "clippy",
@@ -125,8 +143,9 @@ fn main() -> ExitCode {
         _ => {
             eprintln!("usage: cargo xtask ci | layers | mutants [BASE]");
             eprintln!();
-            eprintln!("  ci      run the checks CI runs: fmt, clippy, rustdoc, tests, the layer");
-            eprintln!("          check, the Rust 1.92 builds, cargo-deny and the release script tests");
+            eprintln!("  ci      run the checks CI runs (fmt, clippy, rustdoc, tests, the layer");
+            eprintln!("          check, the Rust 1.92 builds, cargo-deny and the release script tests),");
+            eprintln!("          plus typos and cargo-machete");
             eprintln!("  layers  check the crate dependency graph against ARCHITECTURE.md");
             eprintln!("  mutants mutation-test the Rust lines changed since BASE (default origin/main);");
             eprintln!("          not part of ci, it is slow (needs cargo-mutants)");

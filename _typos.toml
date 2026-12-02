@@ -1,0 +1,9 @@
+# Spelling check run by `cargo xtask ci`. Words listed here are accepted.
+
+[files]
+# Recorded Modbus traffic: hex that the checker would read as words.
+extend-exclude = ["*.rec"]
+
+[default.extend-words]
+# The client view's "Add Serie" menu and its tooltips use this spelling.
+serie = "serie"

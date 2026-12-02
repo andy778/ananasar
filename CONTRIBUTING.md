@@ -58,11 +58,11 @@ Run the checks CI runs with one command:
 cargo xtask ci
 ```
 
-It runs `cargo fmt --check`, clippy, rustdoc with warnings denied, the tests, a check of the crate dependency graph against ARCHITECTURE.md (`cargo xtask layers` on its own), the Rust 1.92 builds of `ananasar-core`, `-net`, `-storm`, `-mcp` and the headless CLI, `cargo-deny` and the release script tests, and ends with a summary. A step whose tool is missing is skipped with a message saying how to install it; for the full set:
+It runs `cargo fmt --check`, a spelling check (`typos`; accepted words are in `_typos.toml`), an unused dependency check (`cargo-machete`), clippy, rustdoc with warnings denied, the tests, a check of the crate dependency graph against ARCHITECTURE.md (`cargo xtask layers` on its own), the Rust 1.92 builds of `ananasar-core`, `-net`, `-storm`, `-mcp` and the headless CLI, `cargo-deny` and the release script tests, and ends with a summary. A step whose tool is missing is skipped with a message saying how to install it; for the full set:
 
 ```bash
 rustup toolchain install 1.92
-cargo install --locked cargo-deny
+cargo install --locked cargo-deny typos-cli cargo-machete
 ```
 
 - **Bug fixes come with a test** that fails without the fix. Revert the fix once and watch the test fail.
@@ -70,7 +70,7 @@ cargo install --locked cargo-deny
 - **Keep the change focused.** One topic per pull request; unrelated clean-ups go in their own.
 - **Update the docs** in `docs/` when you change behaviour a user can see.
 
-CI runs the same checks plus the fuzzers, CodeQL, the Windows and macOS builds and clippy on Windows.
+CI runs the same checks, except `typos` and `cargo-machete`, plus the fuzzers, CodeQL, the Windows and macOS builds and clippy on Windows.
 
 To see which lines the tests reach, install [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and run `cargo llvm-cov --html`; the report is in `target/llvm-cov/html/index.html`. CI posts a per-crate table in the summary of the `coverage` workflow.
 
