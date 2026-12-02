@@ -2,3 +2,7 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
+
+# Cognitive complexity: functions above this score fail `clippy -D warnings`.
+# Clippy's default is 25; it is set explicitly so the README badge matches.
+cognitive-complexity-threshold = 25
