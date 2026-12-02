@@ -26,6 +26,9 @@ env:
   # and the shard was lost. Each test process (and what it starts) gets 2 GiB of address space,
   # so such a mutant fails its own test. Cargo applies this to test binaries, not to the build.
   CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: "prlimit --as=2147483648 --"
+  # glibc reserves 64 MB of address space for each malloc arena, up to eight arenas per core: 2 GiB
+  # on a four-core runner, the whole cap. A test with a hundred threads then fails to spawn the next one.
+  MALLOC_ARENA_MAX: "2"
 
 jobs:
   in-diff:
