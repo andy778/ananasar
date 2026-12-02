@@ -14,6 +14,7 @@ A port of Ananas, the free Modbus/TCP test tool from http://www.tuomio.fi/ananas
 [![License](https://img.shields.io/github/license/andy778/ananasar?cacheSeconds=300)](LICENSE)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/andy778/ananasar/badges/coverage.json)](https://github.com/andy778/ananasar/actions/workflows/coverage.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/andy778/ananasar/badge)](https://securityscorecards.dev/viewer/?uri=github.com/andy778/ananasar)
+[![Cognitive complexity](https://img.shields.io/badge/cognitive%20complexity-%E2%89%A4%2025-brightgreen)](clippy.toml)
 
 [Download](#download) · [Quick start](#quick-start) · [Documentation](#documentation) · [Build](#build-from-source)
 

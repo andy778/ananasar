@@ -54,6 +54,66 @@ impl Harness {
     }
 }
 
+/// Writes land in the server's register file.
+fn writes_land_in_the_register_file(h: &mut Harness) {
+    h.ok("modbus_write_single", json!({ "address": 20, "value": 1234 }));
+    h.ok("modbus_write_multiple", json!({ "address": 21, "values": [1, 2, 3] }));
+    h.ok("modbus_mask_write", json!({ "address": 20, "and_mask": 0x00FF, "or_mask": 0x1200 }));
+    let regs = h.ok("server_get_registers", json!({ "bank": "holding", "address": 20, "count": 4 }));
+    assert_eq!(regs["values"], json!([(1234 & 0xFF) | 0x1200, 1, 2, 3]));
+    assert_eq!(h.ok("modbus_read_exception_status", json!({}))["status"], 0);
+
+    // An address past the end becomes a Modbus exception, not a crash.
+    let msg = h.err("modbus_read_holding", json!({ "address": 65535, "count": 2 }));
+    assert!(msg.contains("exception 2") && msg.contains("Illegal Data Address"), "{msg}");
+}
+
+/// Statistics and log reflect the traffic.
+fn statistics_and_log_reflect_traffic(h: &mut Harness) {
+    let stats = h.ok("server_stats", json!({}));
+    assert_eq!(stats["clients"], 1);
+    let slot = &stats["slots"][0];
+    assert_eq!(slot["connected"], true);
+    assert_eq!(slot["ip"], "127.0.0.1");
+    assert_eq!(slot["function"], 3);
+    assert_eq!(slot["start_address"], 65535);
+    assert_eq!(slot["header_check"], "ok");
+    assert!(slot["bytes_received"].as_u64().unwrap() > 0);
+    assert_eq!(stats["return_exception"], 2);
+    assert!(stats["log_entries"].as_u64().unwrap() >= 7);
+    let log = h.ok("server_get_log", json!({ "max_chars": 100_000 }));
+    assert!(log["log"].as_str().unwrap().contains("Connection: 1"));
+    let tail = h.ok("server_get_log", json!({ "max_chars": 10, "clear": true }));
+    assert!(tail["log"].as_str().unwrap().chars().count() <= 10);
+    assert_eq!(h.ok("server_get_log", json!({}))["log"], "");
+}
+
+/// Options: disabling a function code and forcing an exception.
+fn function_codes_and_forced_exceptions(h: &mut Harness) {
+    let opts = h.ok("server_options", json!({ "active_function_codes": [4, 6, 16, 22] }));
+    assert_eq!(opts["active_function_codes"], json!([4, 6, 16, 22]));
+    let msg = h.err("modbus_read_holding", json!({ "address": 0, "count": 1 }));
+    assert!(msg.contains("exception 1"), "{msg}");
+    let opts = h.ok("server_options", json!({ "forced_exception": 6 }));
+    assert_eq!(opts["forced_exception_name"], "Slave Device Busy");
+    let msg = h.err("modbus_read_input", json!({ "address": 0, "count": 1 }));
+    assert!(msg.contains("exception 6"), "{msg}");
+    h.ok("server_options", json!({ "forced_exception": 0, "active_function_codes": [3, 4] }));
+    assert_eq!(h.ok("modbus_read_holding", json!({ "address": 0, "count": 1 }))["count"], 1);
+    assert!(h.err("server_options", json!({ "active_function_codes": [5] })).contains("not supported"));
+}
+
+/// The fault options are reported and can be switched on and off.
+fn fault_options_toggle(h: &mut Harness) {
+    let opts = h.ok("server_options", json!({}));
+    assert_eq!(opts["use_address_offset"], false);
+    let opts = h.ok("server_options", json!({ "use_address_offset": true, "return_incorrect_ti": true }));
+    assert_eq!((opts["use_address_offset"].clone(), opts["return_incorrect_ti"].clone()), (json!(true), json!(true)));
+    assert_eq!(opts["reply_out_of_synch"], false);
+    let opts = h.ok("server_options", json!({ "use_address_offset": false, "return_incorrect_ti": false }));
+    assert_eq!((opts["use_address_offset"].clone(), opts["return_incorrect_ti"].clone()), (json!(false), json!(false)));
+}
+
 #[test]
 fn client_and_simulated_server_round_trip() {
     let mut h = Harness::new(true);
@@ -77,57 +137,10 @@ fn client_and_simulated_server_round_trip() {
     let input = h.ok("modbus_read_input", json!({ "address": 5, "count": 2 }));
     assert_eq!(input["values"], json!([5, 6]));
 
-    // Writes land in the server's register file.
-    h.ok("modbus_write_single", json!({ "address": 20, "value": 1234 }));
-    h.ok("modbus_write_multiple", json!({ "address": 21, "values": [1, 2, 3] }));
-    h.ok("modbus_mask_write", json!({ "address": 20, "and_mask": 0x00FF, "or_mask": 0x1200 }));
-    let regs = h.ok("server_get_registers", json!({ "bank": "holding", "address": 20, "count": 4 }));
-    assert_eq!(regs["values"], json!([(1234 & 0xFF) | 0x1200, 1, 2, 3]));
-    assert_eq!(h.ok("modbus_read_exception_status", json!({}))["status"], 0);
-
-    // An address past the end becomes a Modbus exception, not a crash.
-    let msg = h.err("modbus_read_holding", json!({ "address": 65535, "count": 2 }));
-    assert!(msg.contains("exception 2") && msg.contains("Illegal Data Address"), "{msg}");
-
-    // Statistics and log reflect the traffic.
-    let stats = h.ok("server_stats", json!({}));
-    assert_eq!(stats["clients"], 1);
-    let slot = &stats["slots"][0];
-    assert_eq!(slot["connected"], true);
-    assert_eq!(slot["ip"], "127.0.0.1");
-    assert_eq!(slot["function"], 3);
-    assert_eq!(slot["start_address"], 65535);
-    assert_eq!(slot["header_check"], "ok");
-    assert!(slot["bytes_received"].as_u64().unwrap() > 0);
-    assert_eq!(stats["return_exception"], 2);
-    assert!(stats["log_entries"].as_u64().unwrap() >= 7);
-    let log = h.ok("server_get_log", json!({ "max_chars": 100_000 }));
-    assert!(log["log"].as_str().unwrap().contains("Connection: 1"));
-    let tail = h.ok("server_get_log", json!({ "max_chars": 10, "clear": true }));
-    assert!(tail["log"].as_str().unwrap().chars().count() <= 10);
-    assert_eq!(h.ok("server_get_log", json!({}))["log"], "");
-
-    // Options: disabling a function code and forcing an exception.
-    let opts = h.ok("server_options", json!({ "active_function_codes": [4, 6, 16, 22] }));
-    assert_eq!(opts["active_function_codes"], json!([4, 6, 16, 22]));
-    let msg = h.err("modbus_read_holding", json!({ "address": 0, "count": 1 }));
-    assert!(msg.contains("exception 1"), "{msg}");
-    let opts = h.ok("server_options", json!({ "forced_exception": 6 }));
-    assert_eq!(opts["forced_exception_name"], "Slave Device Busy");
-    let msg = h.err("modbus_read_input", json!({ "address": 0, "count": 1 }));
-    assert!(msg.contains("exception 6"), "{msg}");
-    h.ok("server_options", json!({ "forced_exception": 0, "active_function_codes": [3, 4] }));
-    assert_eq!(h.ok("modbus_read_holding", json!({ "address": 0, "count": 1 }))["count"], 1);
-    assert!(h.err("server_options", json!({ "active_function_codes": [5] })).contains("not supported"));
-
-    // The fault options are reported and can be switched on and off.
-    let opts = h.ok("server_options", json!({}));
-    assert_eq!(opts["use_address_offset"], false);
-    let opts = h.ok("server_options", json!({ "use_address_offset": true, "return_incorrect_ti": true }));
-    assert_eq!((opts["use_address_offset"].clone(), opts["return_incorrect_ti"].clone()), (json!(true), json!(true)));
-    assert_eq!(opts["reply_out_of_synch"], false);
-    let opts = h.ok("server_options", json!({ "use_address_offset": false, "return_incorrect_ti": false }));
-    assert_eq!((opts["use_address_offset"].clone(), opts["return_incorrect_ti"].clone()), (json!(false), json!(false)));
+    writes_land_in_the_register_file(&mut h);
+    statistics_and_log_reflect_traffic(&mut h);
+    function_codes_and_forced_exceptions(&mut h);
+    fault_options_toggle(&mut h);
 
     // A unit id the server does not answer to times out cleanly.
     h.ok("server_options", json!({ "unit_id": 9 }));
