@@ -773,24 +773,8 @@ impl App {
         }
     }
 
-    fn fmt(&self, v: u16) -> String {
-        value::fmt(v, self.hex, self.signed)
-    }
-    fn parse(&self, s: &str) -> Option<u16> {
-        let s = s.trim();
-        if self.hex {
-            u16::from_str_radix(s.trim_start_matches("0x").trim_start_matches("0X"), 16).ok()
-        } else {
-            value::parse_decimal(s)
-        }
-    }
-}
-
-impl eframe::App for App {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let ctx = ui.ctx().clone();
-
-        // ---- menu bar ----
+    /// Handle the keyboard shortcuts; the ones that need the rest of the frame are returned.
+    fn consume_shortcuts(&mut self, ctx: &egui::Context) -> Shortcuts {
         if ctx.input_mut(|i| i.consume_shortcut(&sc::OPEN)) {
             self.file.open();
         }
@@ -821,8 +805,8 @@ impl eframe::App for App {
                 toggle_fault(&mut lock(&self.server.cfg), fault);
             }
         }
-        let mut toggle_listen = ctx.input_mut(|i| i.consume_shortcut(&sc::LISTEN));
-        let mut open_port = ctx.input_mut(|i| i.consume_shortcut(&sc::CHANGE_PORT));
+        let toggle_listen = ctx.input_mut(|i| i.consume_shortcut(&sc::LISTEN));
+        let open_port = ctx.input_mut(|i| i.consume_shortcut(&sc::CHANGE_PORT));
         if ctx.input_mut(|i| i.consume_shortcut(&sc::TOOLTIPS)) {
             self.tooltips = !self.tooltips;
         }
@@ -838,6 +822,36 @@ impl eframe::App for App {
             }
             copy_list = ctx.input_mut(|i| i.consume_shortcut(&sc::VL_COPY));
         }
+        Shortcuts { toggle_listen, open_port, set_edit, copy_list }
+    }
+
+    fn fmt(&self, v: u16) -> String {
+        value::fmt(v, self.hex, self.signed)
+    }
+    fn parse(&self, s: &str) -> Option<u16> {
+        let s = s.trim();
+        if self.hex {
+            u16::from_str_radix(s.trim_start_matches("0x").trim_start_matches("0X"), 16).ok()
+        } else {
+            value::parse_decimal(s)
+        }
+    }
+}
+
+/// Shortcut results the frame still has to act on.
+struct Shortcuts {
+    toggle_listen: bool,
+    open_port: bool,
+    set_edit: Option<bool>,
+    copy_list: bool,
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+
+        // ---- menu bar ----
+        let Shortcuts { mut toggle_listen, mut open_port, mut set_edit, mut copy_list } = self.consume_shortcuts(&ctx);
         let title = window_title(&self.local_ip, self.server_port);
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
