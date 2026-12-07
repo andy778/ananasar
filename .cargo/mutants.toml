@@ -1,3 +1,7 @@
+# nextest runs each test in its own process, so the 2 GiB address-space cap in mutants.yml applies per test.
+# With plain `cargo test` every test of a binary shares one process, and the GUI tests' worker threads
+# (up to 64 per storm test) used the cap up: `failed to spawn thread`.
+test_tool = "nextest"
 # cargo-mutants: mutation testing. It makes small deliberate bugs (a `+` turned into `-`, a
 # function that returns a default) and checks that some test fails for each one; a "missed"
 # mutant is code the tests do not really check. See CONTRIBUTING.md and

@@ -26,6 +26,9 @@ env:
   # and the shard was lost. Each test process (and what it starts) gets 2 GiB of address space,
   # so such a mutant fails its own test. Cargo applies this to test binaries, not to the build.
   CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: "prlimit --as=2147483648 --"
+  # glibc reserves 64 MB of address space for each malloc arena, up to eight arenas per core: 2 GiB
+  # on a four-core runner, the whole cap. A test with a hundred threads then fails to spawn the next one.
+  MALLOC_ARENA_MAX: "2"
 
 jobs:
   in-diff:
@@ -46,7 +49,7 @@ jobs:
           key: mutants
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
-          tool: cargo-mutants@27.1.0
+          tool: cargo-nextest@0.9.150,cargo-mutants@27.1.0
       - name: Diff against the base branch
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -96,7 +99,7 @@ jobs:
           key: mutants
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
-          tool: cargo-mutants@27.1.0
+          tool: cargo-nextest@0.9.150,cargo-mutants@27.1.0
       # Exit codes: 0 all caught, 2 some missed, 3 some timed out (both reported, not failures
       # here); anything else (the unmutated tests failing, bad arguments) fails the job.
       - name: Mutants
