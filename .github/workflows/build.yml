@@ -184,7 +184,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # The Windows images no longer have `unzip`, which install-action needs to unpack
       # cargo-auditable (https://github.com/actions/runner-images/issues/15504), so build it.
-      - run: cargo install cargo-auditable --locked --version 0.7.8
+      # --force: the rust-cache restores a cargo-auditable.exe that install-action put in
+      # ~/.cargo/bin, which cargo did not install and so will not otherwise replace.
+      - run: cargo install cargo-auditable --locked --version 0.7.8 --force
       - run: cargo auditable build --release --workspace --locked
 
   # The one check the `protect-main` ruleset requires from this workflow, so a
@@ -223,7 +225,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # The Windows images no longer have `unzip`, which install-action needs to unpack
       # cargo-auditable (https://github.com/actions/runner-images/issues/15504), so build it.
-      - run: cargo install cargo-auditable --locked --version 0.7.8
+      # --force: the rust-cache restores a cargo-auditable.exe that install-action put in
+      # ~/.cargo/bin, which cargo did not install and so will not otherwise replace.
+      - run: cargo install cargo-auditable --locked --version 0.7.8 --force
       - name: Stamp version from tag
         shell: bash
         run: ./scripts/stamp-version.sh
