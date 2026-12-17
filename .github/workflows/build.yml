@@ -182,9 +182,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
-        with:
-          tool: cargo-auditable
+      # The Windows images no longer have `unzip`, which install-action needs to unpack
+      # cargo-auditable (https://github.com/actions/runner-images/issues/15504), so build it.
+      # --force: the rust-cache restores a cargo-auditable.exe that install-action put in
+      # ~/.cargo/bin, which cargo did not install and so will not otherwise replace.
+      - run: cargo install cargo-auditable --locked --version 0.7.8 --force
       - run: cargo auditable build --release --workspace --locked
 
   # The one check the `protect-main` ruleset requires from this workflow, so a
@@ -221,9 +223,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
-        with:
-          tool: cargo-auditable
+      # The Windows images no longer have `unzip`, which install-action needs to unpack
+      # cargo-auditable (https://github.com/actions/runner-images/issues/15504), so build it.
+      # --force: the rust-cache restores a cargo-auditable.exe that install-action put in
+      # ~/.cargo/bin, which cargo did not install and so will not otherwise replace.
+      - run: cargo install cargo-auditable --locked --version 0.7.8 --force
       - name: Stamp version from tag
         shell: bash
         run: ./scripts/stamp-version.sh
