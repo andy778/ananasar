@@ -12,7 +12,7 @@ ananasar-core = { path = "../ananasar-core" }
 ananasar-net = { path = "../ananasar-net" }
 ananasar-storm = { path = "../ananasar-storm" }
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
-eframe = "0.37"
+eframe = "0.38"
 rfd = "0.18.0"
 # Reading SunSpec's JSON model files; already in the workspace through the CLI and MCP crates.
 serde_json = "1"
@@ -23,7 +23,7 @@ ananasar-dde = { path = "../ananasar-dde" }
 [dev-dependencies]
 # Headless rendering of the README screenshot (docs/screenshots.md). The
 # wgpu renderer prefers a software adapter, so it needs no GPU.
-egui_kittest = { version = "0.37", features = ["eframe", "wgpu"] }
+egui_kittest = { version = "0.38", features = ["eframe", "wgpu"] }
 
 [lints]
 workspace = true
