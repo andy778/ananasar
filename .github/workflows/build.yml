@@ -18,7 +18,7 @@ jobs:
   # passing for required checks, which a workflow-level `paths-ignore` would not.
   changes:
     name: detect code changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
@@ -40,7 +40,7 @@ jobs:
     name: test (linux)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
@@ -104,7 +104,7 @@ jobs:
     name: rustfmt
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
@@ -116,7 +116,7 @@ jobs:
     name: msrv (rust 1.92)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # pinned
@@ -135,7 +135,7 @@ jobs:
     name: cargo-deny (supply chain)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
@@ -198,7 +198,7 @@ jobs:
     name: ci passed
     needs: [changes, test, test-os, fmt, msrv, deny, windows-check]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - name: Fail if a needed job failed or was cancelled
         env:
