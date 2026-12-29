@@ -69,9 +69,10 @@ jobs:
           GITHUB_REF=refs/tags/v9.9.9 GITHUB_REF_NAME=v9.9.9 ./scripts/stamp-version.sh
           cargo metadata --locked --format-version 1 > /dev/null
 
-  # The tests again on the other release platforms: the networking code and the
-  # DDE server are where they differ. Linux, with clippy and the script checks,
-  # is `test (linux)` above.
+  # The tests again on Windows: the networking code and the DDE server are where
+  # it differs. Linux, with clippy and the script checks, is `test (linux)` above.
+  # macOS is tested by the "Nightly macOS" workflow instead, because its runners
+  # are often queued for minutes or never assigned, which held up every PR.
   test-os:
     name: test (${{ matrix.name }})
     needs: changes
@@ -82,8 +83,6 @@ jobs:
         include:
           - name: windows
             os: windows-latest
-          - name: macos
-            os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
