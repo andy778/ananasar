@@ -70,7 +70,7 @@ cargo install --locked cargo-deny typos-cli cargo-machete
 - **Keep the change focused.** One topic per pull request; unrelated clean-ups go in their own.
 - **Update the docs** in `docs/` when you change behaviour a user can see.
 
-CI runs the same checks, except `typos` and `cargo-machete`, plus the fuzzers, CodeQL, the Windows and macOS builds and clippy on Windows.
+CI runs the same checks, except `typos` and `cargo-machete`, plus the fuzzers, CodeQL and the Windows build, tests and clippy. macOS is tested nightly instead; if your change may behave differently there, start that run on your branch with `gh workflow run nightly-macos.yml --ref <branch>`.
 
 To see which lines the tests reach, install [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and run `cargo llvm-cov --html`; the report is in `target/llvm-cov/html/index.html`. CI posts a per-crate table in the summary of the `coverage` workflow.
 
