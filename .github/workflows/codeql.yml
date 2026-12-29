@@ -13,7 +13,7 @@ permissions:
 jobs:
   analyze:
     name: CodeQL (${{ matrix.language }})
-    runs-on: ubuntu-24.04-firewall
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read # checkout, and the egress firewall policy
       security-events: write
@@ -23,8 +23,13 @@ jobs:
         include:
           - language: actions
             build-mode: none
+            runner: ubuntu-24.04-firewall
+          # The Rust analysis is a required check and took about 6 minutes at the
+          # median, but 8m16s and 8m28s on the firewall runner. It stays on the
+          # plain runner, so it has no egress log or policy.
           - language: rust
             build-mode: none
+            runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
