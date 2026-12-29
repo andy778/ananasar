@@ -204,7 +204,7 @@ impl Config {
         let conns = self.connections as f64;
         if self.churn {
             let secs = self.churn_interval.as_secs_f64();
-            return (secs > 0.0).then(|| conns / secs);
+            return (secs > 0.0).then_some(conns / secs);
         }
         let peak = self.rate.max(self.ramp_to.unwrap_or(0.0));
         (peak > 0.0).then_some(peak * conns)
