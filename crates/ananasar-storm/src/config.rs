@@ -204,7 +204,7 @@ impl Config {
         let conns = self.connections as f64;
         if self.churn {
             let secs = self.churn_interval.as_secs_f64();
-            return (secs > 0.0).then(|| conns / secs);
+            return (secs > 0.0).then_some(conns / secs);
         }
         let peak = self.rate.max(self.ramp_to.unwrap_or(0.0));
         (peak > 0.0).then_some(peak * conns)
@@ -415,6 +415,14 @@ mod tests {
         let c = Config { rate: 1.0, ramp_to: Some(500.0), ..cfg() };
         assert_eq!(c.peak_total_rate(), Some(2000.0));
         assert!(c.check().is_err());
+    }
+
+    #[test]
+    fn churn_counts_connects_per_second() {
+        let churn = |churn_interval| Config { connections: 4, churn: true, churn_interval, ..cfg() };
+        assert_eq!(churn(Duration::from_millis(250)).peak_total_rate(), Some(16.0));
+        // No wait between connects is unlimited, not infinitely many per second.
+        assert_eq!(churn(Duration::ZERO).peak_total_rate(), None);
     }
 
     #[test]
