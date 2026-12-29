@@ -418,6 +418,14 @@ mod tests {
     }
 
     #[test]
+    fn churn_counts_connects_per_second() {
+        let churn = |churn_interval| Config { connections: 4, churn: true, churn_interval, ..cfg() };
+        assert_eq!(churn(Duration::from_millis(250)).peak_total_rate(), Some(16.0));
+        // No wait between connects is unlimited, not infinitely many per second.
+        assert_eq!(churn(Duration::ZERO).peak_total_rate(), None);
+    }
+
+    #[test]
     fn rejects_bad_arguments() {
         let bad = |c: Config| c.validate().unwrap_err();
         assert!(bad(Config::new("", 502)).contains("host"));
