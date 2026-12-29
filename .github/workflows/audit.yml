@@ -16,7 +16,7 @@ permissions:
 jobs:
   sarif:
     name: cargo-audit to code scanning
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     permissions:
       contents: read
       security-events: write

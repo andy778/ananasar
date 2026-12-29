@@ -1,0 +1,29 @@
+# Policy of GitHub's egress firewall (technical preview), for the jobs that run
+# on ubuntu-24.04-firewall. It is read from the ref a run is on, and only if the
+# job grants `contents: read`; without that the firewall loads no policy and
+# gives no warning. The path and file name are fixed.
+#
+# audit: nothing is blocked; requests to hosts not listed here are marked
+# wouldBlock in the job's firewall-decisions artifact. GitHub's own github.com,
+# codeload, blob storage and *.actions.githubusercontent.com hosts are allowed by default.
+# https://github.com/github-early-access/actions-native-egress-firewall
+mode: audit
+allow:
+  # GitHub, beyond the defaults: the REST API, and tools downloaded from releases
+  - api.github.com
+  - release-assets.githubusercontent.com
+  # Rust: the crates.io index and crate files, and the toolchains
+  - index.crates.io
+  - static.crates.io
+  - static.rust-lang.org
+  # cargo-deny is a Docker action: its base image and that image's packages
+  - auth.docker.io
+  - registry-1.docker.io
+  - production.cloudfront.docker.com
+  - dl-cdn.alpinelinux.org
+  # screenshot installs a Vulkan driver: apt contacts every source and hook that
+  # the runner image has configured
+  - azure.archive.ubuntu.com
+  - esm.ubuntu.com
+  - motd.ubuntu.com
+  - packages.microsoft.com

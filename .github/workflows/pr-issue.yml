@@ -18,7 +18,7 @@ permissions:
 jobs:
   issue:
     name: pr issue
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-firewall
     steps:
       - name: Check the description links an issue
         env:
