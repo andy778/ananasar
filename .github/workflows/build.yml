@@ -47,7 +47,13 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo test --workspace --locked
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: cargo-nextest
+      # nextest runs the test programs at the same time; cargo test runs one after
+      # the other, and several mostly wait on timeouts. nextest skips doctests.
+      - run: cargo nextest run --workspace --locked
+      - run: cargo test --workspace --locked --doc
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # Fails on broken doc links and other rustdoc warnings.
       - name: Check that rustdoc builds cleanly
@@ -93,7 +99,12 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo test --workspace --locked
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: cargo-nextest
+      # nextest and the doctests, as in `test (linux)` above.
+      - run: cargo nextest run --workspace --locked
+      - run: cargo test --workspace --locked --doc
       # Code behind `cfg(windows)`, including the DDE server's `unsafe`, is not
       # compiled by the Linux clippy run, so it is only linted here.
       - name: Lint the Windows code
